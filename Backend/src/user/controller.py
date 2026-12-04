@@ -92,3 +92,55 @@ def update_profile(
     db.refresh(current_user)
 
     return current_user
+
+
+def change_user_password(
+    db: Session,
+    current_user: User,
+    password_data,
+):
+    # 1. Verify the current password
+    if not verify_password(
+        password_data.current_password,
+        current_user.password,
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Current password is incorrect",
+        )
+
+    # 2. Validate the new password
+    if len(password_data.new_password) < 12:
+        raise HTTPException(
+            status_code=400,
+            detail="New password must contain at least 12 characters",
+        )
+
+    if len(password_data.new_password) > 128:
+        raise HTTPException(
+            status_code=400,
+            detail="New password cannot exceed 128 characters",
+        )
+
+    # 3. Prevent using the same password again
+    if verify_password(
+        password_data.new_password,
+        current_user.password,
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="New password must be different from current password",
+        )
+
+    # 4. Hash and update the new password
+    current_user.password = hash_password(
+        password_data.new_password
+    )
+
+    # 5. Save changes in the database
+    db.commit()
+    db.refresh(current_user)
+
+    return {
+        "message": "Password changed successfully"
+    }

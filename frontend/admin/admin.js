@@ -866,6 +866,123 @@ async function deleteAnnouncement(id) {
     showMessage(error.message, true);
   }
 }
+
+// ======================================
+// FORGOT PASSWORD FUNCTIONALITY
+// ======================================
+
+function showLoginForm() {
+    $("adminLoginForm").classList.remove("hidden");
+    $("forgotPasswordForm").classList.add("hidden");
+    $("resetPasswordForm").classList.add("hidden");
+    $("forgotPasswordBtn").classList.remove("hidden");
+    $("demoModeBtn").classList.remove("hidden");
+    $("resetMessage").textContent = "";
+}
+
+$("forgotPasswordBtn").addEventListener("click", () => {
+    $("adminLoginForm").classList.add("hidden");
+    $("forgotPasswordBtn").classList.add("hidden");
+    $("demoModeBtn").classList.add("hidden");
+    $("forgotPasswordForm").classList.remove("hidden");
+    $("resetMessage").textContent = "";
+});
+
+$("backToLoginBtn").addEventListener("click", showLoginForm);
+$("resetBackToLogin").addEventListener("click", showLoginForm);
+
+
+// Send reset email
+$("forgotPasswordForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const email = $("forgotEmail").value.trim();
+
+    $("resetMessage").textContent = "Sending reset link...";
+
+    try {
+        const result = await api("/user/forgot-password", {
+            method: "POST",
+            body: JSON.stringify({ email })
+        });
+
+        $("resetMessage").textContent = result.message;
+
+    } catch (error) {
+        $("resetMessage").textContent = error.message;
+    }
+});
+
+
+// Reset password
+$("resetPasswordForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const password = $("newPassword").value;
+    const confirmPassword = $("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+        $("resetMessage").textContent = "Passwords do not match.";
+        return;
+    }
+
+    const token = new URLSearchParams(window.location.search)
+        .get("reset_token");
+
+    if (!token) {
+        $("resetMessage").textContent = "Invalid reset link.";
+        return;
+    }
+
+    try {
+        $("resetMessage").textContent = "Updating password...";
+
+        const result = await api("/user/reset-password", {
+            method: "POST",
+            body: JSON.stringify({
+                token: token,
+                new_password: password
+            })
+        });
+
+        $("resetMessage").textContent = result.message;
+
+        $("resetPasswordForm").classList.add("hidden");
+        $("adminLoginForm").classList.remove("hidden");
+        $("forgotPasswordBtn").classList.remove("hidden");
+        $("demoModeBtn").classList.remove("hidden");
+
+        $("adminLoginEmail").value = $("forgotEmail").value;
+        $("newPassword").value = "";
+        $("confirmPassword").value = "";
+
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+        );
+
+    } catch (error) {
+        $("resetMessage").textContent = error.message;
+    }
+});
+
+
+// Check whether the page was opened through a reset link
+(function checkResetLink() {
+
+    const token = new URLSearchParams(window.location.search)
+        .get("reset_token");
+
+    if (token) {
+        $("adminLoginForm").classList.add("hidden");
+        $("forgotPasswordBtn").classList.add("hidden");
+        $("demoModeBtn").classList.add("hidden");
+        $("resetPasswordForm").classList.remove("hidden");
+    }
+
+})();
+
 // ------------------------------
 // Event listeners and initial state
 // ------------------------------

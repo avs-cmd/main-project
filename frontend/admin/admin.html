@@ -10,27 +10,188 @@
       <img alt="Talerang" src="talerang-logo.png">
       <span>ADMIN PORTAL</span>
     </div>
-    <div class="auth-card">
-      <div class="auth-heading">
+   
+<div class="auth-card">
+
+    <!-- ============================= -->
+    <!-- ADMIN LOGIN HEADING -->
+    <!-- ============================= -->
+
+    <div class="auth-heading">
         <span class="small-label">TALERANG</span>
         <h1>Welcome back</h1>
         <p>Sign in to manage the Campus Ambassador programme.</p>
-      </div>
-      <form id="adminLoginForm">
-        <div class="input-group">
-          <label for="adminLoginEmail">Email</label>
-          <input id="adminLoginEmail" placeholder="admin@talerang.com" required="" type="email">
-        </div>
-        <div class="input-group">
-          <label for="adminLoginPassword">Password</label>
-          <input id="adminLoginPassword" placeholder="Enter password" required="" type="password">
-        </div>
-        <button class="auth-button" type="submit">Login to Admin Portal</button>
-      </form>
-      <button class="demo-link" id="demoModeBtn" type="button">Explore interactive demo</button>
-      <p class="auth-message" id="authMessage"></p>
-      <div class="auth-security">Authorized Talerang administrators only.</div>
     </div>
+
+
+    <!-- ============================= -->
+    <!-- 1. ADMIN LOGIN FORM -->
+    <!-- ============================= -->
+
+    <form id="adminLoginForm">
+
+        <div class="input-group">
+            <label for="adminLoginEmail">Email</label>
+            <input
+                id="adminLoginEmail"
+                type="email"
+                placeholder="admin@talerang.com"
+                required
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="adminLoginPassword">Password</label>
+            <input
+                id="adminLoginPassword"
+                type="password"
+                placeholder="Enter password"
+                required
+            >
+        </div>
+
+        <button class="auth-button" type="submit">
+            Login to Admin Portal
+        </button>
+
+    </form>
+
+
+    <!-- ============================= -->
+    <!-- 2. FORGOT PASSWORD BUTTON -->
+    <!-- ============================= -->
+
+    <button
+        class="demo-link"
+        id="forgotPasswordBtn"
+        type="button"
+    >
+        Forgot Password?
+    </button>
+
+
+    <!-- ============================= -->
+    <!-- 3. FORGOT PASSWORD FORM -->
+    <!-- ============================= -->
+
+    <form id="forgotPasswordForm" class="hidden">
+
+        <div class="auth-heading">
+            <h2>Forgot Password?</h2>
+            <p>
+                Enter your registered admin email.
+                We will send you a password reset link.
+            </p>
+        </div>
+
+        <div class="input-group">
+            <label for="forgotEmail">Admin Email</label>
+            <input
+                id="forgotEmail"
+                type="email"
+                placeholder="Enter your registered email"
+                required
+            >
+        </div>
+
+        <button class="auth-button" type="submit">
+            Send Reset Link
+        </button>
+
+        <button
+            class="demo-link"
+            id="backToLoginBtn"
+            type="button"
+        >
+            Back to Login
+        </button>
+
+    </form>
+
+
+    <!-- ============================= -->
+    <!-- 4. RESET PASSWORD FORM -->
+    <!-- ============================= -->
+
+    <form id="resetPasswordForm" class="hidden">
+
+        <div class="auth-heading">
+            <h2>Reset Password</h2>
+            <p>Create a new password for your admin account.</p>
+        </div>
+
+        <div class="input-group">
+            <label for="newPassword">New Password</label>
+            <input
+                id="newPassword"
+                type="password"
+                placeholder="Enter new password"
+                minlength="12"
+                required
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input
+                id="confirmPassword"
+                type="password"
+                placeholder="Confirm new password"
+                minlength="12"
+                required
+            >
+        </div>
+
+        <button class="auth-button" type="submit">
+            Reset Password
+        </button>
+
+        <button
+            class="demo-link"
+            id="resetBackToLogin"
+            type="button"
+        >
+            Back to Login
+        </button>
+
+    </form>
+
+
+    <!-- ============================= -->
+    <!-- 5. MESSAGES -->
+    <!-- ============================= -->
+
+    <p class="auth-message" id="authMessage"></p>
+
+    <p
+        class="auth-message"
+        id="resetMessage"
+        role="status"
+        aria-live="polite"
+    ></p>
+
+
+    <!-- ============================= -->
+    <!-- 6. DEMO MODE -->
+    <!-- ============================= -->
+
+    <button
+        class="demo-link"
+        id="demoModeBtn"
+        type="button"
+    >
+        Explore interactive demo
+    </button>
+
+
+    <!-- SECURITY MESSAGE -->
+
+    <div class="auth-security">
+        Authorized Talerang administrators only.
+    </div>
+
+</div>
+
   </div>
 
   <div class="admin-portal hidden" id="adminPortal">

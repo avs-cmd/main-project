@@ -41,3 +41,8 @@ class UpdateProfileRequest(BaseModel):
     mobile: str
     college: str
     linkedin_url: str | None = None
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str

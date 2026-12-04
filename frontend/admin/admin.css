@@ -275,3 +275,17 @@ td { padding:15px 18px; font-size:12px; }
   border-radius: 9px;
   margin: 12px 0;
 }
+#forgotPasswordForm,
+#resetPasswordForm {
+    margin-top: 18px;
+}
+
+#resetMessage {
+    margin-top: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+#forgotPasswordBtn {
+    margin-top: 12px;
+}

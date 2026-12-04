@@ -22,3 +22,20 @@ class User(Base):
 )
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+
+# ------------------------------
+# Password Reset Token Model
+# ------------------------------
+
+from sqlalchemy import Boolean
+
+
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    token_hash = Column(String, nullable=False, unique=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    used = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

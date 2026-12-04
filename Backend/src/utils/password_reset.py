@@ -1,6 +1,7 @@
 
 import hashlib
 import secrets
+import logging
 
 from datetime import datetime, timedelta, timezone
 
@@ -16,8 +17,11 @@ from src.utils.settings import (
 from src.utils.email_service import send_reset_email
 
 
+logger = logging.getLogger(__name__)
+
+
 # --------------------------------------------------
-# Hash reset token
+# HASH RESET TOKEN
 # --------------------------------------------------
 
 def hash_reset_token(token: str):
@@ -42,7 +46,6 @@ def request_password_reset(db: Session, email: str):
     if not user:
         return generic_message
 
-    # Invalidate previous unused tokens
     old_tokens = db.query(PasswordResetToken).filter(
         PasswordResetToken.user_id == user.id,
         PasswordResetToken.used == False
@@ -51,7 +54,6 @@ def request_password_reset(db: Session, email: str):
     for old_token in old_tokens:
         old_token.used = True
 
-    # Generate a secure token
     raw_token = secrets.token_urlsafe(32)
 
     token_record = PasswordResetToken(
@@ -65,7 +67,7 @@ def request_password_reset(db: Session, email: str):
     db.commit()
 
     reset_link = (
-        f"{ADMIN_FRONTEND_URL}"
+        f"{ADMIN_FRONTEND_URL.rstrip('/')}/"
         f"?reset_token={raw_token}"
     )
 
@@ -77,6 +79,7 @@ def request_password_reset(db: Session, email: str):
         )
 
     except Exception:
+        logger.exception("ADMIN PASSWORD RESET EMAIL FAILED")
         db.delete(token_record)
         db.commit()
 
@@ -169,7 +172,6 @@ def request_student_password_reset(
     if not user:
         return generic_message
 
-    # Invalidate previous unused tokens
     old_tokens = db.query(PasswordResetToken).filter(
         PasswordResetToken.user_id == user.id,
         PasswordResetToken.used == False
@@ -178,7 +180,6 @@ def request_student_password_reset(
     for old_token in old_tokens:
         old_token.used = True
 
-    # Generate a secure token
     raw_token = secrets.token_urlsafe(32)
 
     token_record = PasswordResetToken(
@@ -204,6 +205,8 @@ def request_student_password_reset(
         )
 
     except Exception:
+        logger.exception("STUDENT PASSWORD RESET EMAIL FAILED")
+
         db.delete(token_record)
         db.commit()
 

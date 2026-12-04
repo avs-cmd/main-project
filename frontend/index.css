@@ -12773,3 +12773,41 @@ button {
         padding: 16px 17px 20px;
     }
 }
+
+/* =====================================
+   STUDENT FORGOT / RESET PASSWORD
+===================================== */
+
+.password-reset-form {
+    width: 100%;
+}
+
+.password-reset-form .form-group {
+    margin-bottom: 18px;
+}
+
+.password-reset-form input {
+    width: 100%;
+}
+
+.password-reset-form .auth-message {
+    min-height: 18px;
+    margin: 12px 0;
+}
+
+.password-reset-form .auth-primary-btn {
+    width: 100%;
+}
+
+.password-reset-form .auth-switch {
+    margin-top: 18px;
+    text-align: center;
+}
+
+.password-reset-form .auth-switch button {
+    border: none;
+    background: transparent;
+    color: #BE1E2D;
+    font-weight: 600;
+    cursor: pointer;
+}

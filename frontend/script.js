@@ -301,13 +301,16 @@ function showPortal() {
 //===================================================== */
 
 function showLogin() {
+    forgotPasswordForm.classList.add("hidden");
+resetPasswordForm.classList.add("hidden");
+authTabs.classList.remove("hidden");
 
     loginForm.classList.remove("hidden");
 
     signupForm.classList.add("hidden");
 
     loginTab.classList.add("active");
-
+    
     signupTab.classList.remove("active");
 
     document.getElementById("authTitle")
@@ -323,6 +326,9 @@ function showLogin() {
 }
 
 function showSignup() {
+    forgotPasswordForm.classList.add("hidden");
+resetPasswordForm.classList.add("hidden");
+authTabs.classList.remove("hidden");
 
     loginForm.classList.add("hidden");
 
@@ -2293,31 +2299,185 @@ document.getElementById(
 
 );
 
+
 /* =====================================================
+   STUDENT FORGOT PASSWORD
+===================================================== */
 
-   FORGOT PASSWORD
+const forgotPasswordBtn = document.getElementById("forgotPassword");
+const forgotPasswordForm = document.getElementById("forgotPasswordForm");
+const resetPasswordForm = document.getElementById("resetPasswordForm");
 
-//===================================================== */
+const forgotPasswordMessage = document.getElementById("forgotPasswordMessage");
+const resetPasswordMessage = document.getElementById("resetPasswordMessage");
 
-document.getElementById(
+const authTabs = document.querySelector(".auth-tabs");
 
-    "forgotPassword"
+function showForgotPasswordForm() {
+    loginForm.classList.add("hidden");
+    signupForm.classList.add("hidden");
+    resetPasswordForm.classList.add("hidden");
 
-).addEventListener(
+    forgotPasswordForm.classList.remove("hidden");
+    authTabs.classList.add("hidden");
 
+    document.getElementById("authTitle").textContent = "Forgot Password";
+    document.getElementById("authSubtitle").textContent =
+        "Enter your registered email to receive a reset link.";
+
+    forgotPasswordMessage.textContent = "";
+}
+
+function showResetPasswordForm() {
+    loginForm.classList.add("hidden");
+    signupForm.classList.add("hidden");
+    forgotPasswordForm.classList.add("hidden");
+
+    resetPasswordForm.classList.remove("hidden");
+    authTabs.classList.add("hidden");
+
+    document.getElementById("authTitle").textContent = "Reset Password";
+    document.getElementById("authSubtitle").textContent =
+        "Create a new password for your account.";
+}
+
+forgotPasswordBtn.addEventListener("click", showForgotPasswordForm);
+
+document.getElementById("forgotBackToLogin").addEventListener(
     "click",
+    showLogin
+);
 
-    function() {
+document.getElementById("resetBackToLogin").addEventListener(
+    "click",
+    showLogin
+);
 
-        showToast(
 
-            "Password reset will be connected to FastAPI."
+// REQUEST RESET EMAIL
 
+forgotPasswordForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("forgotEmail").value.trim();
+
+    forgotPasswordMessage.textContent = "Sending reset link...";
+
+    try {
+        const response = await fetch(
+            `${API_BASE_URL}/user/student/forgot-password`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email })
+            }
         );
 
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : "Unable to send reset link."
+            );
+        }
+
+        forgotPasswordMessage.style.color = "green";
+        forgotPasswordMessage.textContent = data.message;
+
+    } catch (error) {
+        forgotPasswordMessage.style.color = "#BE1E2D";
+        forgotPasswordMessage.textContent = error.message;
+    }
+});
+
+
+// RESET PASSWORD USING EMAIL TOKEN
+
+resetPasswordForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const newPassword = document.getElementById("resetNewPassword").value;
+    const confirmPassword = document.getElementById("resetConfirmPassword").value;
+
+    const token = new URLSearchParams(window.location.search)
+        .get("reset_token");
+
+    if (!token) {
+        resetPasswordMessage.textContent =
+            "Reset token is missing. Please request a new reset link.";
+        return;
     }
 
-);
+    if (newPassword.length < 12) {
+        resetPasswordMessage.textContent =
+            "Password must contain at least 12 characters.";
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        resetPasswordMessage.textContent =
+            "Passwords do not match.";
+        return;
+    }
+
+    resetPasswordMessage.textContent = "Updating password...";
+
+    try {
+        const response = await fetch(
+            `${API_BASE_URL}/user/student/reset-password`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    token: token,
+                    new_password: newPassword
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : "Password reset failed."
+            );
+        }
+
+        resetPasswordMessage.style.color = "green";
+        resetPasswordMessage.textContent = data.message;
+
+        resetPasswordForm.reset();
+
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+        );
+
+    } catch (error) {
+        resetPasswordMessage.style.color = "#BE1E2D";
+        resetPasswordMessage.textContent = error.message;
+    }
+});
+
+
+// OPEN RESET FORM WHEN EMAIL LINK IS CLICKED
+
+const resetTokenFromURL = new URLSearchParams(window.location.search)
+    .get("reset_token");
+
+if (resetTokenFromURL) {
+    showResetPasswordForm();
+}
+
 
 /* =====================================================
 

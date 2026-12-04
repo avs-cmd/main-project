@@ -12,6 +12,14 @@ from src.user.dtos import (
 )
 from src.utils.dependencies import get_current_user, get_db
 from src.user.models import User
+from pydantic import BaseModel, EmailStr
+
+from src.utils.password_reset import (
+    request_password_reset,
+    reset_admin_password,
+    request_student_password_reset,
+    reset_student_password
+)
 
 router = APIRouter(
     prefix="/user",
@@ -49,4 +57,66 @@ def update_my_profile(
         db,
         current_user,
         user_data
+    )
+
+# ------------------------------
+# Forgot Password Request
+# ------------------------------
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+
+
+@router.post("/forgot-password")
+def forgot_password(
+    request: ForgotPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    return request_password_reset(
+        db,
+        request.email
+    )
+
+
+@router.post("/reset-password")
+def reset_password(
+    request: ResetPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    return reset_admin_password(
+        db,
+        request.token,
+        request.new_password
+    )
+
+
+# ------------------------------
+# Student Forgot Password
+# ------------------------------
+
+@router.post("/student/forgot-password")
+def student_forgot_password(
+    request: ForgotPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    return request_student_password_reset(
+        db,
+        request.email
+    )
+
+
+@router.post("/student/reset-password")
+def student_reset_password(
+    request: ResetPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    return reset_student_password(
+        db,
+        request.token,
+        request.new_password
     )

@@ -149,6 +149,79 @@
 
                 </form>
 
+<!-- STUDENT FORGOT PASSWORD FORM -->
+
+<form id="forgotPasswordForm" class="hidden password-reset-form">
+
+    <div class="form-group">
+        <label>Registered Email</label>
+        <input
+            type="email"
+            id="forgotEmail"
+            placeholder="Enter your registered email"
+            required
+        >
+    </div>
+
+    <p id="forgotPasswordMessage" class="auth-message"></p>
+
+    <button type="submit" class="auth-primary-btn">
+        Send Reset Link
+    </button>
+
+    <p class="auth-switch">
+        Remember your password?
+        <button type="button" id="forgotBackToLogin">
+            Back to Login
+        </button>
+    </p>
+
+</form>
+
+
+<!-- STUDENT RESET PASSWORD FORM -->
+
+<form id="resetPasswordForm" class="hidden password-reset-form">
+
+    <div class="form-group">
+        <label>New Password</label>
+        <input
+            type="password"
+            id="resetNewPassword"
+            placeholder="Enter new password"
+            minlength="12"
+            maxlength="128"
+            required
+        >
+    </div>
+
+    <div class="form-group">
+        <label>Confirm New Password</label>
+        <input
+            type="password"
+            id="resetConfirmPassword"
+            placeholder="Confirm new password"
+            minlength="12"
+            maxlength="128"
+            required
+        >
+    </div>
+
+    <p id="resetPasswordMessage" class="auth-message"></p>
+
+    <button type="submit" class="auth-primary-btn">
+        Reset Password
+    </button>
+
+    <p class="auth-switch">
+        <button type="button" id="resetBackToLogin">
+            Back to Login
+        </button>
+    </p>
+
+</form>
+
+
 
                 <!-- SIGNUP FORM -->
 

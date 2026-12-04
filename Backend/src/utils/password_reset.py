@@ -9,13 +9,24 @@ from sqlalchemy.orm import Session
 
 from src.user.models import User, PasswordResetToken
 from src.utils.auth import hash_password
-from src.utils.settings import ADMIN_FRONTEND_URL
+from src.utils.settings import (
+    ADMIN_FRONTEND_URL,
+    STUDENT_FRONTEND_URL,
+)
 from src.utils.email_service import send_reset_email
 
 
-def hash_reset_token(token):
+# --------------------------------------------------
+# Hash reset token
+# --------------------------------------------------
+
+def hash_reset_token(token: str):
     return hashlib.sha256(token.encode()).hexdigest()
 
+
+# --------------------------------------------------
+# ADMIN - FORGOT PASSWORD
+# --------------------------------------------------
 
 def request_password_reset(db: Session, email: str):
 
@@ -24,14 +35,14 @@ def request_password_reset(db: Session, email: str):
         User.role == "admin"
     ).first()
 
-    # Always return a generic message to avoid revealing
-    # whether an admin email exists.
-    if not user:
-        return {
-            "message": "If the admin account exists, a reset link will be sent."
-        }
+    generic_message = {
+        "message": "If the admin account exists, a reset link will be sent."
+    }
 
-    # Invalidate previous unused tokens.
+    if not user:
+        return generic_message
+
+    # Invalidate previous unused tokens
     old_tokens = db.query(PasswordResetToken).filter(
         PasswordResetToken.user_id == user.id,
         PasswordResetToken.used == False
@@ -40,6 +51,7 @@ def request_password_reset(db: Session, email: str):
     for old_token in old_tokens:
         old_token.used = True
 
+    # Generate a secure token
     raw_token = secrets.token_urlsafe(32)
 
     token_record = PasswordResetToken(
@@ -58,26 +70,38 @@ def request_password_reset(db: Session, email: str):
     )
 
     try:
-        send_reset_email(user.email, reset_link)
+        send_reset_email(
+            user.email,
+            reset_link,
+            portal_name="Talerang Admin Portal"
+        )
+
     except Exception:
         db.delete(token_record)
         db.commit()
+
         raise HTTPException(
             status_code=500,
             detail="Unable to send reset email. Please try again."
         )
 
-    return {
-        "message": "If the admin account exists, a reset link will be sent."
-    }
+    return generic_message
 
 
-def reset_admin_password(db: Session, token: str, new_password: str):
+# --------------------------------------------------
+# ADMIN - RESET PASSWORD
+# --------------------------------------------------
 
-    if len(new_password) < 12:
+def reset_admin_password(
+    db: Session,
+    token: str,
+    new_password: str
+):
+
+    if len(new_password) < 12 or len(new_password) > 128:
         raise HTTPException(
             status_code=400,
-            detail="Password must contain at least 12 characters."
+            detail="Password must contain between 12 and 128 characters."
         )
 
     token_record = db.query(PasswordResetToken).filter(
@@ -109,24 +133,35 @@ def reset_admin_password(db: Session, token: str, new_password: str):
     ).first()
 
     if not user:
-        raise HTTPException(status_code=400, detail="Invalid reset link.")
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid reset link."
+        )
 
     user.password = hash_password(new_password)
     token_record.used = True
 
     db.commit()
 
-    return {"message": "Password reset successfully. Please log in."}
+    return {
+        "message": "Password reset successfully. Please log in."
+    }
 
 
-def request_student_password_reset(db: Session, email: str):
+# --------------------------------------------------
+# STUDENT - FORGOT PASSWORD
+# --------------------------------------------------
+
+def request_student_password_reset(
+    db: Session,
+    email: str
+):
 
     user = db.query(User).filter(
         User.email == email.strip().lower(),
         User.role == "student"
     ).first()
 
-    # Do not reveal whether an account exists.
     generic_message = {
         "message": "If the student account exists, a reset link will be sent."
     }
@@ -134,7 +169,7 @@ def request_student_password_reset(db: Session, email: str):
     if not user:
         return generic_message
 
-    # Invalidate older unused tokens.
+    # Invalidate previous unused tokens
     old_tokens = db.query(PasswordResetToken).filter(
         PasswordResetToken.user_id == user.id,
         PasswordResetToken.used == False
@@ -143,6 +178,7 @@ def request_student_password_reset(db: Session, email: str):
     for old_token in old_tokens:
         old_token.used = True
 
+    # Generate a secure token
     raw_token = secrets.token_urlsafe(32)
 
     token_record = PasswordResetToken(
@@ -155,10 +191,8 @@ def request_student_password_reset(db: Session, email: str):
     db.add(token_record)
     db.commit()
 
-    from src.utils.settings import STUDENT_FRONTEND_URL
-
     reset_link = (
-        f"{STUDENT_FRONTEND_URL}"
+        f"{STUDENT_FRONTEND_URL.rstrip('/')}/"
         f"?reset_token={raw_token}"
     )
 
@@ -168,9 +202,11 @@ def request_student_password_reset(db: Session, email: str):
             reset_link,
             portal_name="Talerang Campus Ambassador Portal"
         )
+
     except Exception:
         db.delete(token_record)
         db.commit()
+
         raise HTTPException(
             status_code=500,
             detail="Unable to send reset email. Please try again."
@@ -179,18 +215,20 @@ def request_student_password_reset(db: Session, email: str):
     return generic_message
 
 
-def reset_student_password(db: Session, token: str, new_password: str):
+# --------------------------------------------------
+# STUDENT - RESET PASSWORD
+# --------------------------------------------------
 
-    if len(new_password) < 12:
+def reset_student_password(
+    db: Session,
+    token: str,
+    new_password: str
+):
+
+    if len(new_password) < 12 or len(new_password) > 128:
         raise HTTPException(
             status_code=400,
-            detail="Password must contain at least 12 characters."
-        )
-
-    if len(new_password) > 128:
-        raise HTTPException(
-            status_code=400,
-            detail="Password cannot exceed 128 characters."
+            detail="Password must contain between 12 and 128 characters."
         )
 
     token_record = db.query(PasswordResetToken).filter(

@@ -24,13 +24,15 @@ SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 SMTP_USERNAME = os.getenv("SMTP_USERNAME")
 SMTP_APP_PASSWORD = os.getenv("SMTP_APP_PASSWORD")
 
+
 # Admin frontend URL
 ADMIN_FRONTEND_URL = os.getenv(
-    "https://talerang-admin-portal.onrender.com/",
+    "ADMIN_FRONTEND_URL",
     "http://127.0.0.1:5501/admin.html"
 )
+
 # Student frontend URL
 STUDENT_FRONTEND_URL = os.getenv(
-    "https://talerang-campus-portal.onrender.com",
+    "STUDENT_FRONTEND_URL",
     "http://127.0.0.1:5500/index.html"
 )

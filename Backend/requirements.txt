@@ -10,3 +10,6 @@ pwdlib[argon2,bcrypt]
 python-multipart
 psycopg[binary]
 cloudinary
+google-api-python-client
+google-auth-httplib2
+google-auth-oauthlib

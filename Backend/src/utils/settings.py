@@ -18,12 +18,10 @@ if not DATABASE_URL:
 if not JWT_SECRET_KEY:
     raise RuntimeError("JWT_SECRET_KEY is missing from Backend/.env")
 
-# Gmail SMTP configuration
-SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
-SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
-SMTP_USERNAME = os.getenv("SMTP_USERNAME")
-SMTP_APP_PASSWORD = os.getenv("SMTP_APP_PASSWORD")
-
+GMAIL_CLIENT_ID = os.getenv("GMAIL_CLIENT_ID")
+GMAIL_CLIENT_SECRET = os.getenv("GMAIL_CLIENT_SECRET")
+GMAIL_REFRESH_TOKEN = os.getenv("GMAIL_REFRESH_TOKEN")
+GMAIL_SENDER_EMAIL = os.getenv("GMAIL_SENDER_EMAIL")
 
 # Admin frontend URL
 ADMIN_FRONTEND_URL = os.getenv(
